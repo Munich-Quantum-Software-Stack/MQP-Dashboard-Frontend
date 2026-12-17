@@ -366,7 +366,7 @@ input.token_number_field {
   .calendar_icon {
     content: '';
     @include _background(contain, 100% 100%);
-    background-image: url('../../../assets/icons/calendar_date_icon.svg');
+    background-image: url('/src/assets/icons/calendar_date_icon.svg');
     width: 25px;
     height: 25px;
     position: absolute;

@@ -2,34 +2,34 @@
  * resources-http.test.js - Unit tests for resources API helper (fetchResources)
  */
 
-import { rest } from 'msw';
+import { http, HttpResponse } from 'msw';
+import { vi } from 'vitest';
 import { server } from '@test/server';
 import { fetchResources } from '@utils/resources-http';
 import { resourcesResponse } from '@test/fixtures/resources-response';
 
 const API_BASE = 'https://api.test';
-const ORIGINAL_ENDPOINT = process.env.REACT_APP_API_ENDPOINT;
 
 describe('resources-http API helper', () => {
   // Set up and restore test API endpoint environment variable
   beforeAll(() => {
-    process.env.REACT_APP_API_ENDPOINT = API_BASE;
+    vi.stubEnv('REACT_APP_API_ENDPOINT', API_BASE);
   });
 
   afterAll(() => {
-    process.env.REACT_APP_API_ENDPOINT = ORIGINAL_ENDPOINT;
+    vi.unstubAllEnvs();
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // Test successful fetch: verify auth header is sent and JSON payload is returned
   it('fetchResources returns JSON payload', async () => {
     server.use(
-      rest.get(`${API_BASE}/resources`, (req, res, ctx) => {
-        expect(req.headers.get('authorization')).toBe('Bearer token');
-        return res(ctx.status(200), ctx.json(resourcesResponse));
+      http.get(`${API_BASE}/resources`, (req) => {
+        expect(req.request.headers.get('authorization')).toBe('Bearer token');
+        return HttpResponse.json(resourcesResponse);
       }),
     );
 
@@ -38,10 +38,10 @@ describe('resources-http API helper', () => {
   });
 
   it('composes the same-origin /api URL and sends the Bearer token', async () => {
-    process.env.REACT_APP_API_ENDPOINT = '/api';
-    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue({
+    vi.stubEnv('REACT_APP_API_ENDPOINT', '/api');
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,
-      json: jest.fn().mockResolvedValue(resourcesResponse),
+      json: vi.fn().mockResolvedValue(resourcesResponse),
     });
 
     try {
@@ -54,19 +54,19 @@ describe('resources-http API helper', () => {
       );
     } finally {
       fetchSpy.mockRestore();
-      process.env.REACT_APP_API_ENDPOINT = API_BASE;
+      vi.stubEnv('REACT_APP_API_ENDPOINT', API_BASE);
     }
   });
 
   // Test error handling: verify descriptive error with code and backend details is thrown
   it('fetchResources throws descriptive error when backend fails', async () => {
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     server.use(
-      rest.get(`${API_BASE}/resources`, (_req, res, ctx) => {
-        return res(
-          ctx.status(500),
-          ctx.json({ error_message: 'Inventory service unavailable – please retry.' }),
+      http.get(`${API_BASE}/resources`, () => {
+        return HttpResponse.json(
+          { error_message: 'Inventory service unavailable – please retry.' },
+          { status: 500 },
         );
       }),
     );

@@ -21,7 +21,7 @@ const LoginCard = (props) => {
     <div className="LoginPage" style={{ height: backgroundHeight }}>
       <div
         className="LoginPage_bg"
-        style={{ backgroundImage: `url(${process.env.PUBLIC_URL}/user_logos/MQV_BG_PORTAL.png)` }}
+        style={{ backgroundImage: `url(${import.meta.env.BASE_URL}user_logos/MQV_BG_PORTAL.png)` }}
       ></div>
       <div className="container LoginForm_container flex-fill">{props.children}</div>
     </div>

@@ -80,7 +80,7 @@ const FeedbackForm = () => {
       note: commentValue,
     };
 
-    const url = process.env.REACT_APP_API_ENDPOINT + '/feedbacks/new';
+    const url = import.meta.env.REACT_APP_API_ENDPOINT + '/feedbacks/new';
 
     try {
       const response = await fetch(url, {

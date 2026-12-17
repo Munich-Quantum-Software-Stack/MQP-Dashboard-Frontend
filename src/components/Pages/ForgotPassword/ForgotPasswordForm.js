@@ -18,7 +18,7 @@ const ForgotPasswordForm = () => {
       email: email,
     };
     // send request to backend API
-    const forgotPwd_url = process.env.REACT_APP_API_ENDPOINT + '/forgot';
+    const forgotPwd_url = import.meta.env.REACT_APP_API_ENDPOINT + '/forgot';
     try {
       // send HTTP request
       const response = await fetch(forgotPwd_url, {

@@ -117,7 +117,7 @@ code {
       left: 10px;
     }
     &.alert-danger::before {
-      background-image: url('./assets/icons/error_icon_red.svg');
+      background-image: url('/src/assets/icons/error_icon_red.svg');
     }
     &.alert-primary::before {
       @include bg_mask_image('./assets/icons/info_icon.svg');

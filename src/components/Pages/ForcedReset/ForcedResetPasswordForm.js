@@ -71,7 +71,7 @@ const ForcedResetPasswordForm = (props) => {
     };
 
     // send request to backend API
-    const reset_url = process.env.REACT_APP_API_ENDPOINT + '/forced_reset';
+    const reset_url = import.meta.env.REACT_APP_API_ENDPOINT + '/forced_reset';
     try {
       // send HTTP request
       const response = await fetch(reset_url, {

@@ -4,7 +4,7 @@
 
 // Fetch all available quantum resources with their status and specifications
 export async function fetchResources({ signal, access_token }) {
-  const url = process.env.REACT_APP_API_ENDPOINT + '/resources';
+  const url = import.meta.env.REACT_APP_API_ENDPOINT + '/resources';
   const response = await fetch(url, {
     method: 'GET',
     headers: {

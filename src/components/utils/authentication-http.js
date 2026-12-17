@@ -4,8 +4,8 @@
 
 // Authenticate user credentials and return access token on success
 export async function fetchLogin(authData) {
-  console.info('current server: ' + process.env.REACT_APP_API_ENDPOINT);
-  const login_url = process.env.REACT_APP_API_ENDPOINT + '/login';
+  console.info('current server: ' + import.meta.env.REACT_APP_API_ENDPOINT);
+  const login_url = import.meta.env.REACT_APP_API_ENDPOINT + '/login';
   const response = await fetch(login_url, {
     method: 'POST',
     headers: {

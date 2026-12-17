@@ -8,7 +8,7 @@ RUN npm ci
 COPY . .
 
 ARG BUILD_ENV=production
-RUN npx env-cmd -f .env.${BUILD_ENV} npm run build:${BUILD_ENV}
+RUN npm run build:${BUILD_ENV}
 
 # ── Stage 2: serve with nginx ──────────────────────────────────────────────
 FROM nginx:alpine

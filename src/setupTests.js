@@ -1,45 +1,40 @@
-// jest-dom adds custom jest matchers for asserting on DOM nodes.
-// allows you to do things like:
-// expect(element).toHaveTextContent(/react/i)
-// learn more: https://github.com/testing-library/jest-dom
-require('@testing-library/jest-dom');
+import '@testing-library/jest-dom/vitest';
+import { afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { TextDecoder, TextEncoder } from 'node:util';
+import { ReadableStream, TransformStream, WritableStream } from 'node:stream/web';
+import { server } from './test/server';
 
-jest.mock('keycloak-js', () => ({
+vi.mock('keycloak-js', () => ({
   __esModule: true,
-  default: jest.fn().mockImplementation(() => ({
-    init: jest.fn().mockResolvedValue(false),
-    login: jest.fn(),
-    logout: jest.fn(),
-    updateToken: jest.fn().mockResolvedValue(false),
-  })),
+  default: vi.fn(function KeycloakMock() {
+    return {
+      init: vi.fn().mockResolvedValue(false),
+      login: vi.fn(),
+      logout: vi.fn(),
+      updateToken: vi.fn().mockResolvedValue(false),
+    };
+  }),
 }));
 
-const { TextDecoder, TextEncoder } = require('util');
-const { ReadableStream, TransformStream, WritableStream } = require('stream/web');
-
-if (!global.TextEncoder) {
-  global.TextEncoder = TextEncoder;
+if (!globalThis.TextEncoder) {
+  globalThis.TextEncoder = TextEncoder;
 }
 
-if (!global.TextDecoder) {
-  global.TextDecoder = TextDecoder;
+if (!globalThis.TextDecoder) {
+  globalThis.TextDecoder = TextDecoder;
 }
 
-if (!global.TransformStream) {
-  global.TransformStream = TransformStream;
+if (!globalThis.TransformStream) {
+  globalThis.TransformStream = TransformStream;
 }
 
-if (!global.ReadableStream) {
-  global.ReadableStream = ReadableStream;
+if (!globalThis.ReadableStream) {
+  globalThis.ReadableStream = ReadableStream;
 }
 
-if (!global.WritableStream) {
-  global.WritableStream = WritableStream;
+if (!globalThis.WritableStream) {
+  globalThis.WritableStream = WritableStream;
 }
-
-// Use require after polyfills to avoid TextEncoder being accessed too early.
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const { server } = require('./test/server');
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => server.resetHandlers());

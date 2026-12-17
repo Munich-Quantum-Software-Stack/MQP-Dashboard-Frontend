@@ -4,7 +4,7 @@
 
 // Fetch user's token creation limits (max tokens allowed)
 export async function fetchUserLimits({ signal, access_token }) {
-  const fetch_url = process.env.REACT_APP_API_ENDPOINT + '/tokens/user_limits';
+  const fetch_url = import.meta.env.REACT_APP_API_ENDPOINT + '/tokens/user_limits';
   const response = await fetch(fetch_url, {
     method: 'GET',
     headers: {
@@ -26,7 +26,7 @@ export async function fetchUserLimits({ signal, access_token }) {
 
 // Fetch all API tokens for the authenticated user
 export async function fetchTokens({ signal, access_token }) {
-  const url = process.env.REACT_APP_API_ENDPOINT + '/tokens';
+  const url = import.meta.env.REACT_APP_API_ENDPOINT + '/tokens';
   const response = await fetch(url, {
     method: 'GET',
     headers: {
@@ -47,7 +47,7 @@ export async function fetchTokens({ signal, access_token }) {
 
 // Create a new API token with the given name and expiration
 export async function createNewToken({ tokenData, access_token }) {
-  const url = process.env.REACT_APP_API_ENDPOINT + '/tokens/new';
+  const url = import.meta.env.REACT_APP_API_ENDPOINT + '/tokens/new';
   const response = await fetch(url, {
     method: 'POST',
     headers: {
@@ -74,7 +74,7 @@ export async function createNewToken({ tokenData, access_token }) {
 
 // Revoke/delete an existing API token by name
 export async function revokeToken({ tokenName, access_token }) {
-  const url = process.env.REACT_APP_API_ENDPOINT + '/tokens';
+  const url = import.meta.env.REACT_APP_API_ENDPOINT + '/tokens';
   const response = await fetch(url, {
     method: 'DELETE',
     headers: {

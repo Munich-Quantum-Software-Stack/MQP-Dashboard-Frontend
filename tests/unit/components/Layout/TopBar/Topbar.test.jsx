@@ -4,14 +4,15 @@
 
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
 import { Provider } from 'react-redux';
 import store from '@store/index';
 import TopBar from '@components/Layout/TopBar/TopBar';
 
 // Mock the outside click hook to prevent side effects during testing
-jest.mock('@hooks/use-outside-click', () => ({
+vi.mock('@hooks/use-outside-click', () => ({
   __esModule: true,
-  default: jest.fn(() => ({ current: null })),
+  default: vi.fn(() => ({ current: null })),
 }));
 
 describe('Accessibilities component', () => {
@@ -19,7 +20,7 @@ describe('Accessibilities component', () => {
 
   // Suppress React act() warnings that occur during async state updates
   beforeEach(() => {
-    consoleSpy = jest.spyOn(console, 'error').mockImplementation((msg) => {
+    consoleSpy = vi.spyOn(console, 'error').mockImplementation((msg) => {
       if (!msg.includes('not wrapped in act')) {
         console.warn(msg);
       }

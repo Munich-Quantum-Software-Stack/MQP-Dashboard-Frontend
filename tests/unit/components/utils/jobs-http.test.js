@@ -2,26 +2,26 @@
  * jobs-http.test.js - Unit tests for jobs API helpers (fetchJobs, queryFetchJobs, fetchJob)
  */
 
-import { rest } from 'msw';
+import { http, HttpResponse } from 'msw';
+import { vi } from 'vitest';
 import { server } from '@test/server';
 import { fetchJobs, queryFetchJobs, fetchJob } from '@utils/jobs-http';
 import { jobsResponse, jobDetailResponse } from '@test/fixtures/jobs-response';
 
 const API_BASE = 'https://api.test';
-const ORIGINAL_ENDPOINT = process.env.REACT_APP_API_ENDPOINT;
 
 describe('jobs-http API helpers', () => {
   // Set up and restore test API endpoint environment variable
   beforeAll(() => {
-    process.env.REACT_APP_API_ENDPOINT = API_BASE;
+    vi.stubEnv('REACT_APP_API_ENDPOINT', API_BASE);
   });
 
   afterAll(() => {
-    process.env.REACT_APP_API_ENDPOINT = ORIGINAL_ENDPOINT;
+    vi.unstubAllEnvs();
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // Test fetchJobs returns jobs array and includes Bearer token in auth header
@@ -29,9 +29,9 @@ describe('jobs-http API helpers', () => {
     const jobs = [{ id: '1' }, { id: '2' }];
 
     server.use(
-      rest.get(`${API_BASE}/jobs`, (req, res, ctx) => {
-        expect(req.headers.get('authorization')).toBe('Bearer token');
-        return res(ctx.status(200), ctx.json({ jobs }));
+      http.get(`${API_BASE}/jobs`, (req) => {
+        expect(req.request.headers.get('authorization')).toBe('Bearer token');
+        return HttpResponse.json({ jobs });
       }),
     );
 
@@ -42,9 +42,9 @@ describe('jobs-http API helpers', () => {
   // Test fetchJobs preserves all job properties from backend response
   it('fetchJobs preserves every job returned by the backend', async () => {
     server.use(
-      rest.get(`${API_BASE}/jobs`, (req, res, ctx) => {
-        expect(req.headers.get('authorization')).toBe('Bearer token');
-        return res(ctx.status(200), ctx.json(jobsResponse));
+      http.get(`${API_BASE}/jobs`, (req) => {
+        expect(req.request.headers.get('authorization')).toBe('Bearer token');
+        return HttpResponse.json(jobsResponse);
       }),
     );
 
@@ -56,11 +56,11 @@ describe('jobs-http API helpers', () => {
 
   // Test fetchJobs maps 403 status to Forbidden error message
   it('fetchJobs maps 403 into Forbidden! error message', async () => {
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     server.use(
-      rest.get(`${API_BASE}/jobs`, (_req, res, ctx) => {
-        return res(ctx.status(403));
+      http.get(`${API_BASE}/jobs`, () => {
+        return new HttpResponse(null, { status: 403 });
       }),
     );
 
@@ -72,24 +72,21 @@ describe('jobs-http API helpers', () => {
   // Test queryFetchJobs passes pagination params and sorts job IDs numerically descending
   it('queryFetchJobs forwards paging params and sorts IDs numerically in DESC order', async () => {
     server.use(
-      rest.get(`${API_BASE}/jobs`, (req, res, ctx) => {
-        const url = new URL(req.url); // req.url is string
+      http.get(`${API_BASE}/jobs`, (req) => {
+        const url = new URL(req.request.url);
         expect(url.searchParams.get('p')).toBe('2');
         expect(url.searchParams.get('jpp')).toBe('50');
         expect(url.searchParams.get('order')).toBe('DESC');
         expect(url.searchParams.get('order_by')).toBe('ID');
 
-        return res(
-          ctx.status(200),
-          ctx.json({
+        return HttpResponse.json({
             jobs: [
               { id: '2', status: 'COMPLETED' },
               { id: '10', status: 'RUNNING' },
               { id: '1', status: 'PENDING' },
             ],
             totaljob_nr: 3,
-          }),
-        );
+          });
       }),
     );
 
@@ -109,18 +106,15 @@ describe('jobs-http API helpers', () => {
   // Test fetchJob adds default circuit when missing and removes internal no_modify field
   it('fetchJob returns job with default circuit when missing and strips no_modify fields', async () => {
     server.use(
-      rest.get(`${API_BASE}/jobs/42`, (_req, res, ctx) => {
-        return res(
-          ctx.status(200),
-          ctx.json({
+      http.get(`${API_BASE}/jobs/42`, () => {
+        return HttpResponse.json({
             job: {
               id: '42',
               status: 'COMPLETED',
               result: { counts: { '00': 512 } },
               no_modify: true,
             },
-          }),
-        );
+          });
       }),
     );
 
@@ -134,8 +128,8 @@ describe('jobs-http API helpers', () => {
   // Test fetchJob throws error with code when backend returns error status
   it('fetchJob throws when backend responds with error code', async () => {
     server.use(
-      rest.get(`${API_BASE}/jobs/99`, (_req, res, ctx) => {
-        return res(ctx.status(404));
+      http.get(`${API_BASE}/jobs/99`, () => {
+        return new HttpResponse(null, { status: 404 });
       }),
     );
 
@@ -149,8 +143,8 @@ describe('jobs-http API helpers', () => {
     const { job } = jobDetailResponse;
 
     server.use(
-      rest.get(`${API_BASE}/jobs/${job.id}`, (_req, res, ctx) => {
-        return res(ctx.status(200), ctx.json(jobDetailResponse));
+      http.get(`${API_BASE}/jobs/${job.id}`, () => {
+        return HttpResponse.json(jobDetailResponse);
       }),
     );
 

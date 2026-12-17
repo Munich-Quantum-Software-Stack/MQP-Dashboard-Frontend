@@ -35,8 +35,8 @@ export default function usePageTitle() {
   useEffect(() => {
     document.title = getPageTitle(
       pathname,
-      process.env.REACT_APP_PAGE_TITLES === 'true',
-      process.env.REACT_APP_DASHBOARD_NAME || SITE_NAME,
+      import.meta.env.REACT_APP_PAGE_TITLES === 'true',
+      import.meta.env.REACT_APP_DASHBOARD_NAME || SITE_NAME,
     );
   }, [pathname]);
 }

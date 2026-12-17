@@ -45,7 +45,6 @@ keycloak
     renderApp();
   })
   .catch((error) => {
-    // eslint-disable-next-line no-console
     console.error('Keycloak initialization failed:', error);
     renderApp();
   });

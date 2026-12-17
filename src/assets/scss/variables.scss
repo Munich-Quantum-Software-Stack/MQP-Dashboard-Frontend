@@ -129,8 +129,9 @@ $basic_fs: 1em;
 }
 
 @mixin bg_mask_image($url) {
-  -webkit-mask-image: url($url);
-  mask-image: url($url);
+  $asset_path: '/src/' + str-slice($url, str-index($url, 'assets/'));
+  -webkit-mask-image: url($asset_path);
+  mask-image: url($asset_path);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-size: cover;

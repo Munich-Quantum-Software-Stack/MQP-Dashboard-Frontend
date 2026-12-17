@@ -4,7 +4,7 @@ This document describes how to build and deploy the frontend application using D
 
 ## Overview
 
-The frontend is a React (craco) application served by an nginx container. The build process is fully containerised — no local Node.js installation is required to deploy.
+The frontend is a React application built with Vite and served by an nginx container. The build process is fully containerised — no local Node.js installation is required to deploy.
 
 At runtime, the app container sits on a shared Docker network alongside the backend services. It is not exposed directly to the internet; an infrastructure-level nginx reverse proxy handles all inbound traffic and routes requests to the appropriate container by hostname.
 
@@ -51,18 +51,18 @@ MQP-Dashboard-Frontend/
 ├── docker-compose.yml
 ├── Makefile
 ├── .env.test
-├── .env.staging
+├── .env.stage
 └── .env.production
 ```
 
 ## Environment configuration
 
-Build-time environment variables are managed via per-environment `.env.*` files and injected during the React build step using `env-cmd`. The target environment is selected by passing `BUILD_ENV` at build time.
+Build-time environment variables are loaded from per-environment `.env.*` files by Vite. The target environment is selected by passing `BUILD_ENV` at build time.
 
 | File | Environment |
 |---|---|
 | `.env.test` | Test |
-| `.env.staging` | Staging |
+| `.env.stage` | Staging |
 | `.env.production` | Production |
 
 !!! warning
@@ -107,7 +107,7 @@ This network is owned by the infrastructure stack. If the infrastructure stack i
 
 The `Dockerfile` uses a multi-stage build:
 
-1. **Stage 1 — build**: installs Node dependencies and runs `env-cmd` with the target `.env.*` file to produce a static build in `/app/build`
+1. **Stage 1 — build**: installs Node dependencies and runs the matching Vite build script to produce a static build in `/app/build`
 2. **Stage 2 — serve**: copies the static build into an nginx Alpine image
 
 The result is a small, self-contained image with no Node.js runtime.
@@ -117,10 +117,10 @@ The result is a small, self-contained image with no Node.js runtime.
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
-RUN npm install && npm ci
+RUN npm ci
 COPY . .
 ARG BUILD_ENV=production
-RUN npx env-cmd -f .env.${BUILD_ENV} npm run build:${BUILD_ENV}
+RUN npm run build:${BUILD_ENV}
 
 # Stage 2: serve
 FROM nginx:alpine

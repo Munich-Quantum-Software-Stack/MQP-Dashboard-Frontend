@@ -52,7 +52,6 @@ const JobDetail = () => {
     downloadLink.click();
   };
 
-  // eslint-disable-next-line no-unused-vars
   const exportJobResultAsCSV = () => {
     const csvContent = [];
 

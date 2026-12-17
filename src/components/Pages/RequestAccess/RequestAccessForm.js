@@ -84,7 +84,7 @@ function RequestAccessForm() {
       message: formData.get('message'),
     };
 
-    const url = process.env.REACT_APP_API_ENDPOINT + '/request_access';
+    const url = import.meta.env.REACT_APP_API_ENDPOINT + '/request_access';
     try {
       const response = await fetch(url, {
         method: 'POST',

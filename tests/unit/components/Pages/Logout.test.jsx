@@ -3,23 +3,26 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { authActions } from '@store/auth-slice';
 import Logout, { action } from '@components/Pages/Logout';
 import keycloak from '@utils/keycloak';
+import { vi } from 'vitest';
 
-const mockDispatch = jest.fn();
-const mockSubmit = jest.fn();
+const { mockDispatch, mockSubmit } = vi.hoisted(() => ({
+  mockDispatch: vi.fn(),
+  mockSubmit: vi.fn(),
+}));
 
-jest.mock('react-redux', () => ({
+vi.mock('react-redux', () => ({
   useDispatch: () => mockDispatch,
   useSelector: () => 16,
 }));
 
-jest.mock('react-router-dom', () => ({
-  ...jest.requireActual('react-router-dom'),
+vi.mock('react-router-dom', async () => ({
+  ...(await vi.importActual('react-router-dom')),
   useSubmit: () => mockSubmit,
 }));
 
-jest.mock('@utils/keycloak', () => ({
+vi.mock('@utils/keycloak', () => ({
   __esModule: true,
-  default: { logout: jest.fn() },
+  default: { logout: vi.fn() },
 }));
 
 const authStorageKeys = ['isLoggedIn', 'token', 'isReset', 'expiration'];

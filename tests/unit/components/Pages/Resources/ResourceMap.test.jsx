@@ -9,9 +9,10 @@ import { RESOURCE_PROVIDERS } from '@components/Pages/Resources/ResourceMap';
 import { fetchResources } from '@utils/resources-http';
 import { resourcesResponse } from '@test/fixtures/resources-response';
 import store from '@store/index';
+import { vi } from 'vitest';
 
-jest.mock('@utils/resources-http', () => ({
-  fetchResources: jest.fn(),
+vi.mock('@utils/resources-http', () => ({
+  fetchResources: vi.fn(),
 }));
 
 function ProviderDestination() {

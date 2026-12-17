@@ -14,7 +14,7 @@ const access_token = getAuthToken();
 
 // Fetch all budgets for the authenticated user
 export async function fetchBudgets() {
-  const url = process.env.REACT_APP_API_ENDPOINT + '/budgets';
+  const url = import.meta.env.REACT_APP_API_ENDPOINT + '/budgets';
   const response = await fetch(url, {
     method: 'GET',
     headers: {

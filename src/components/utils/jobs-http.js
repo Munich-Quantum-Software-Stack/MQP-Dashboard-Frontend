@@ -4,7 +4,7 @@
 
 // Fetch all jobs for the authenticated user (simple version without pagination)
 export async function fetchJobs(access_token) {
-  const url = process.env.REACT_APP_API_ENDPOINT + '/jobs';
+  const url = import.meta.env.REACT_APP_API_ENDPOINT + '/jobs';
   const response = await fetch(url, {
     method: 'GET',
     headers: {
@@ -55,7 +55,7 @@ export async function queryFetchJobs({
     params.append('filter', status);
   }
 
-  const url = `${process.env.REACT_APP_API_ENDPOINT}/jobs?${params.toString()}`;
+  const url = `${import.meta.env.REACT_APP_API_ENDPOINT}/jobs?${params.toString()}`;
 
   const response = await fetch(url, {
     method: 'GET',
@@ -102,7 +102,7 @@ export async function queryFetchJobs({
 
 // Fetch a single job by ID with circuit data normalization
 export async function fetchJob({ signal, access_token, id }) {
-  const url = process.env.REACT_APP_API_ENDPOINT + '/jobs/' + id;
+  const url = import.meta.env.REACT_APP_API_ENDPOINT + '/jobs/' + id;
   const response = await fetch(url, {
     method: 'GET',
     headers: {

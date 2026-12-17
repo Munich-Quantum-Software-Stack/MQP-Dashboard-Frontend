@@ -2,7 +2,8 @@
  * tokens-http.test.js - Unit tests for token API helpers (fetchUserLimits, fetchTokens, createNewToken, revokeToken)
  */
 
-import { rest } from 'msw';
+import { http, HttpResponse } from 'msw';
+import { vi } from 'vitest';
 import { server } from '@test/server';
 import { fetchUserLimits, fetchTokens, createNewToken, revokeToken } from '@utils/tokens-http';
 import {
@@ -14,20 +15,19 @@ import {
 } from '@test/fixtures/tokens-responses';
 
 const API_BASE = 'https://api.test';
-const ORIGINAL_ENDPOINT = process.env.REACT_APP_API_ENDPOINT;
 
 describe('tokens-http API helpers', () => {
   // Set up and restore test API endpoint environment variable
   beforeAll(() => {
-    process.env.REACT_APP_API_ENDPOINT = API_BASE;
+    vi.stubEnv('REACT_APP_API_ENDPOINT', API_BASE);
   });
 
   afterAll(() => {
-    process.env.REACT_APP_API_ENDPOINT = ORIGINAL_ENDPOINT;
+    vi.unstubAllEnvs();
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // Test fetchUserLimits returns parsed data with correct auth header
@@ -35,9 +35,9 @@ describe('tokens-http API helpers', () => {
     let capturedAuth;
 
     server.use(
-      rest.get(`${API_BASE}/tokens/user_limits`, (req, res, ctx) => {
-        capturedAuth = req.headers.get('authorization');
-        return res(ctx.status(200), ctx.json(tokensUserLimitsResponse));
+      http.get(`${API_BASE}/tokens/user_limits`, (req) => {
+        capturedAuth = req.request.headers.get('authorization');
+        return HttpResponse.json(tokensUserLimitsResponse);
       }),
     );
 
@@ -50,8 +50,8 @@ describe('tokens-http API helpers', () => {
   // Test fetchUserLimits throws error with status code on failure
   it('fetchUserLimits throws with status attached on failure', async () => {
     server.use(
-      rest.get(`${API_BASE}/tokens/user_limits`, (_req, res, ctx) => {
-        return res(ctx.status(503));
+      http.get(`${API_BASE}/tokens/user_limits`, () => {
+        return new HttpResponse(null, { status: 503 });
       }),
     );
 
@@ -63,9 +63,9 @@ describe('tokens-http API helpers', () => {
   // Test fetchTokens returns token list and sends Bearer auth header
   it('fetchTokens returns token list and sends auth header', async () => {
     server.use(
-      rest.get(`${API_BASE}/tokens`, (req, res, ctx) => {
-        expect(req.headers.get('authorization')).toBe('Bearer token-123');
-        return res(ctx.status(200), ctx.json(tokensListResponse));
+      http.get(`${API_BASE}/tokens`, (req) => {
+        expect(req.request.headers.get('authorization')).toBe('Bearer token-123');
+        return HttpResponse.json(tokensListResponse);
       }),
     );
 
@@ -76,10 +76,10 @@ describe('tokens-http API helpers', () => {
   // Test fetchTokens throws error when backend rejects request
   it('fetchTokens throws when backend rejects request', async () => {
     server.use(
-      rest.get(`${API_BASE}/tokens`, (_req, res, ctx) => {
-        return res(
-          ctx.status(401),
-          ctx.json({ error: 'unauthorized', error_message: 'Access token expired.' }),
+      http.get(`${API_BASE}/tokens`, () => {
+        return HttpResponse.json(
+          { error: 'unauthorized', error_message: 'Access token expired.' },
+          { status: 401 },
         );
       }),
     );
@@ -95,10 +95,10 @@ describe('tokens-http API helpers', () => {
     let capturedAuth;
 
     server.use(
-      rest.post(`${API_BASE}/tokens/new`, async (req, res, ctx) => {
-        capturedAuth = req.headers.get('authorization');
-        capturedBody = await req.json();
-        return res(ctx.status(200), ctx.json(createTokenResponse));
+      http.post(`${API_BASE}/tokens/new`, async (req) => {
+        capturedAuth = req.request.headers.get('authorization');
+        capturedBody = await req.request.json();
+        return HttpResponse.json(createTokenResponse);
       }),
     );
 
@@ -114,13 +114,13 @@ describe('tokens-http API helpers', () => {
 
   // Test createNewToken maps 403 duplicate name error to friendly message
   it('createNewToken maps 403 to friendly error', async () => {
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     server.use(
-      rest.post(`${API_BASE}/tokens/new`, (_req, res, ctx) => {
-        return res(
-          ctx.status(403),
-          ctx.json({ error_message: 'Token name already exists for this project.' }),
+      http.post(`${API_BASE}/tokens/new`, () => {
+        return HttpResponse.json(
+          { error_message: 'Token name already exists for this project.' },
+          { status: 403 },
         );
       }),
     );
@@ -138,9 +138,9 @@ describe('tokens-http API helpers', () => {
     const tokenToRevoke = tokensListResponse.tokens[0].token_name;
 
     server.use(
-      rest.delete(`${API_BASE}/tokens`, async (req, res, ctx) => {
-        capturedBody = await req.json();
-        return res(ctx.status(200), ctx.json(revokeTokenResponse));
+      http.delete(`${API_BASE}/tokens`, async (req) => {
+        capturedBody = await req.request.json();
+        return HttpResponse.json(revokeTokenResponse);
       }),
     );
 
@@ -153,10 +153,10 @@ describe('tokens-http API helpers', () => {
   // Test revokeToken throws error with backend message when deletion fails
   it('revokeToken throws with backend message when deletion fails', async () => {
     server.use(
-      rest.delete(`${API_BASE}/tokens`, (_req, res, ctx) => {
-        return res(
-          ctx.status(500),
-          ctx.json({ error_message: 'Revocation failed: token still active in queue.' }),
+      http.delete(`${API_BASE}/tokens`, () => {
+        return HttpResponse.json(
+          { error_message: 'Revocation failed: token still active in queue.' },
+          { status: 500 },
         );
       }),
     );

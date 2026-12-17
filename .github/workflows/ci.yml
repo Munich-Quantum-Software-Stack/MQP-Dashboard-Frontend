@@ -29,13 +29,13 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Install Dependencies
-        run: npm install --loglevel=error
+        run: npm ci
 
       # Run lint, tests (with coverage), and security audit in parallel
       - name: Lint, Test & Audit
         run: |
           npm run lint &
-          npm run test:ci -- --coverage --coverageReporters="json-summary" --coverageReporters="text" &
+          npm run test:ci -- --coverage.enabled --coverage.reporter=json-summary --coverage.reporter=text &
           npm audit --audit-level=high &
           wait
 
@@ -75,7 +75,7 @@ jobs:
           node-version: 22.x
 
       - name: Install Dependencies
-        run: npm install --loglevel=error
+        run: npm ci
 
       # Cache Playwright browsers to speed up subsequent runs
       - name: Cache Playwright Browsers
